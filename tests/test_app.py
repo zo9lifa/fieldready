@@ -72,3 +72,14 @@ def test_stylesheet_is_served():
 
 def test_asset_paths_are_not_dynamic():
     assert request('/assets/../app.py')[0] == '404 Not Found'
+
+
+def test_browser_security_headers():
+    result = []
+    application({}, lambda status, headers: result.extend([status, dict(headers)]))
+    headers = result[1]
+    assert "default-src 'none'" in headers['Content-Security-Policy']
+    assert "'unsafe-inline'" not in headers['Content-Security-Policy']
+    assert headers['X-Frame-Options'] == 'DENY'
+    assert headers['Referrer-Policy'] == 'no-referrer'
+    assert 'geolocation=()' in headers['Permissions-Policy']

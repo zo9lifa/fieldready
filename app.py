@@ -52,7 +52,10 @@ def application(environ, start_response):
         status, content, body = '404 Not Found', 'text/plain', 'Not found'
     data = body.encode('utf-8')
     headers = [('Content-Type', content + '; charset=utf-8'),
-               ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff')]
+               ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'),
+               ('Content-Security-Policy', "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"),
+               ('X-Frame-Options', 'DENY'), ('Referrer-Policy', 'no-referrer'),
+               ('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')]
     if status.startswith('405'):
         headers.append(('Allow', 'GET'))
     start_response(status, headers)
