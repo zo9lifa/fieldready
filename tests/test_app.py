@@ -118,3 +118,20 @@ def test_brief_download_is_text_attachment():
     assert result[1]['Content-Disposition'] == 'attachment; filename=fieldready-rehearsal.txt'
     assert result[1]['Content-Type'].startswith('text/plain')
     assert b'Primary communication unavailable' in body
+
+
+def test_wsgi_end_to_end_with_real_http_server():
+    from threading import Thread
+    from urllib.request import urlopen
+    from wsgiref.simple_server import make_server
+
+    with make_server('127.0.0.1', 0, application) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            with urlopen(f'http://127.0.0.1:{server.server_port}/assurance?drill=compound', timeout=3) as response:
+                assert response.status == 200
+                assert b'Digital Andon' in response.read()
+        finally:
+            server.shutdown()
+            worker.join(timeout=3)
