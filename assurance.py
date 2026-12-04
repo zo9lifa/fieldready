@@ -56,3 +56,22 @@ def evaluate(profile, selected):
     missing = tuple(check for check in checks if check.key not in chosen)
     return Assessment(verified, tuple(c for c in missing if c.critical),
                       tuple(c for c in missing if not c.critical))
+
+
+DRILLS = {
+    'normal': ('No injected failure', ()),
+    'comms': ('Primary communication unavailable', ('radio',)),
+    'energy': ('Backup power unavailable', ('power',)),
+    'navigation': ('Offline navigation unavailable', ('navigation',)),
+    'compound': ('Communication and backup power unavailable', ('radio', 'power')),
+}
+
+
+def drill_for(key):
+    return key if key in DRILLS else 'normal'
+
+
+def rehearse(profile, selected, drill):
+    """Remove failed controls in a simulated incident without mutating the input."""
+    failures = DRILLS[drill_for(drill)][1]
+    return evaluate(profile, set(selected).difference(failures))

@@ -38,3 +38,18 @@ def test_complete_requires_every_control():
 
 def test_duplicate_and_unknown_checks_do_not_inflate_completion():
     assert len(evaluate('polar', ['radio', 'radio', 'unknown']).verified) == 1
+
+
+from assurance import drill_for, rehearse
+
+
+@pytest.mark.parametrize('drill,count', [('normal', 0), ('comms', 1), ('energy', 1), ('navigation', 1), ('compound', 2)])
+def test_drill_removes_only_simulated_failed_controls(drill, count):
+    selected = [c.key for c in checks_for('polar')]
+    result = rehearse('polar', selected, drill)
+    assert len(result.blockers) == count
+    assert len(selected) == 6
+
+
+def test_unknown_drill_is_normal():
+    assert drill_for('bad') == 'normal'
