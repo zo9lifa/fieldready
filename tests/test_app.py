@@ -89,3 +89,9 @@ def test_mission_responses_are_not_cached():
     result = []
     application({'QUERY_STRING': 'item=radio'}, lambda status, headers: result.extend([status, dict(headers)]))
     assert result[1]['Cache-Control'] == 'no-store'
+
+
+def test_document_has_keyboard_skip_link():
+    html = page([])
+    assert '<head>' in html and '</head><body>' in html
+    assert 'href="#content"' in html and 'id="content"' in html
