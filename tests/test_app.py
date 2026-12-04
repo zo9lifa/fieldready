@@ -135,3 +135,11 @@ def test_wsgi_end_to_end_with_real_http_server():
         finally:
             server.shutdown()
             worker.join(timeout=3)
+
+
+def test_assurance_complete_has_no_corrections():
+    query = 'profile=polar&drill=normal&' + '&'.join('item=' + key for key in ('radio', 'navigation', 'power', 'water', 'briefing', 'shelter'))
+    status, body = request('/assurance', query)
+    assert status == '200 OK'
+    assert 'CHECKS COMPLETE' in body
+    assert 'No unverified controls in this rehearsal.' in body
