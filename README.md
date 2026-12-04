@@ -47,3 +47,10 @@ Implement in small tested increments rather than artificial commits: equipment c
 Local tests were run in Python 3.13: 15 passed; app.py statement coverage 97%; combined test and app coverage 98.48%. The official SonarCloud gate, dependency audit, registration, public repo, branch protection, commit history and leaderboard have not been executed or confirmed. The proposed independent pre-merge workflow requires your credentials and actual project configuration. No claim of a Toyota score is made. The local WSGI server is for development only.
 
 Official rules: https://github.com/Haingue/nuitdelinfo2026
+
+
+## Mission Assurance Lab
+
+Open `/assurance` from the original checklist. Choose an environment, verify controls, and rehearse a communication, power, navigation or compound failure. The Digital Andon shows the baseline and simulated state and lists corrective actions in priority order. Download a plain-text briefing or print the page for an offline record. All scenarios are educational, stateless simulations; no safety certification, live sensors, real rescue dispatch or personal data is involved. No new runtime package is required.
+
+The separate pre-merge workflow pins upstream actions and requires the actual registered SonarCloud gate. The Toyota-generated identity workflow must remain unchanged. The branch protection setting is a GitHub administrator responsibility: require the observed `FieldReady quality gate` check, require PRs and disable bypass. Do not bypass a failing gate.
