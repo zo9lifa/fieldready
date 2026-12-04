@@ -60,3 +60,15 @@ def test_method_advertises_allowed_methods():
     result = []
     application({'REQUEST_METHOD': 'POST'}, lambda status, headers: result.extend([status, dict(headers)]))
     assert result[1]['Allow'] == 'GET'
+
+
+def test_stylesheet_is_served():
+    status, body = request('/assets/fieldready.css')
+    assert status == '200 OK'
+    assert 'box-sizing' in body
+    assert '/assets/fieldready.css' in page([])
+    assert '<style>' not in page([])
+
+
+def test_asset_paths_are_not_dynamic():
+    assert request('/assets/../app.py')[0] == '404 Not Found'
