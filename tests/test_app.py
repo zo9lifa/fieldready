@@ -1,0 +1,48 @@
+import pytest
+from app import ITEMS, assess, application, page, main
+from unittest.mock import patch
+
+@pytest.mark.parametrize('selected,count', [([],0),(['radio'],1),(['radio','radio'],1),(['unknown'],0),(list(ITEMS),6)])
+def test_assessment(selected,count):
+    completed, missing = assess(selected)
+    assert completed == count
+    assert len(missing) == len(ITEMS)-count
+
+
+def test_missing_labels():
+    assert ITEMS['radio'] not in assess(['radio'])[1]
+
+
+def test_page_empty():
+    assert '0%' in page([])
+    assert '6 checks remaining' in page([])
+
+
+def test_page_complete():
+    assert '100%' in page(list(ITEMS))
+    assert 'Checklist complete' in page(list(ITEMS))
+
+
+def test_page_untrusted_input():
+    assert '<script>' not in page(['<script>'])
+
+
+def request(path='/', query='', method='GET'):
+    result = []
+    body = b''.join(application({'PATH_INFO':path,'QUERY_STRING':query,'REQUEST_METHOD':method},lambda status, headers: result.extend([status,dict(headers)])))
+    assert int(result[1]['Content-Length']) == len(body)
+    assert result[1]['X-Content-Type-Options'] == 'nosniff'
+    return result[0],body.decode()
+
+@pytest.mark.parametrize('path,query,method,status,expected', [('/', '', 'GET','200 OK','0%'),('/','item=radio&item=water','GET','200 OK','33%'),('/health','','GET','200 OK','{"status":"up"}'),('/missing','','GET','404 Not Found','Not found'),('/','','POST','405 Method Not Allowed','Method not allowed')])
+def test_http(path,query,method,status,expected):
+    actual,body=request(path,query,method)
+    assert actual==status
+    assert expected in body
+
+
+def test_launch():
+    with patch('app.make_server') as server:
+        main()
+        server.assert_called_once_with('127.0.0.1',8000,application)
+        server.return_value.__enter__.return_value.serve_forever.assert_called_once()
