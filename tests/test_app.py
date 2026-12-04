@@ -54,3 +54,9 @@ def test_query_length_limit():
 
 def test_query_field_limit():
     assert request(query='&'.join(['item=radio'] * 33))[0] == '400 Bad Request'
+
+
+def test_method_advertises_allowed_methods():
+    result = []
+    application({'REQUEST_METHOD': 'POST'}, lambda status, headers: result.extend([status, dict(headers)]))
+    assert result[1]['Allow'] == 'GET'

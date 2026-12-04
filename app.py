@@ -47,7 +47,11 @@ def application(environ, start_response):
     else:
         status, content, body = '404 Not Found', 'text/plain', 'Not found'
     data = body.encode('utf-8')
-    start_response(status, [('Content-Type', content + '; charset=utf-8'), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff')])
+    headers = [('Content-Type', content + '; charset=utf-8'),
+               ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff')]
+    if status.startswith('405'):
+        headers.append(('Allow', 'GET'))
+    start_response(status, headers)
     return [data]
 
 
