@@ -53,3 +53,17 @@ def test_drill_removes_only_simulated_failed_controls(drill, count):
 
 def test_unknown_drill_is_normal():
     assert drill_for('bad') == 'normal'
+
+
+from assurance import recovery_plan
+
+
+def test_recovery_plan_prioritizes_critical_checks():
+    plan = recovery_plan(evaluate('polar', []))
+    assert plan[0][0] == 'Primary communication verified'
+    assert plan[-1][0] == 'Team briefing complete'
+    assert all(action for _, action in plan)
+
+
+def test_complete_assessment_has_no_recovery_actions():
+    assert recovery_plan(evaluate('polar', [c.key for c in checks_for('polar')])) == ()

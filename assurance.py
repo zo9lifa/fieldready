@@ -75,3 +75,8 @@ def rehearse(profile, selected, drill):
     """Remove failed controls in a simulated incident without mutating the input."""
     failures = DRILLS[drill_for(drill)][1]
     return evaluate(profile, set(selected).difference(failures))
+
+
+def recovery_plan(result):
+    """Return critical corrections before optional recommendations."""
+    return tuple((check.label, check.action) for check in result.blockers + result.recommendations)
