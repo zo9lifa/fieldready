@@ -56,6 +56,7 @@ def application(environ, start_response):
                ('Content-Security-Policy', "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"),
                ('X-Frame-Options', 'DENY'), ('Referrer-Policy', 'no-referrer'),
                ('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')]
+    headers.append(('Cache-Control', 'no-store'))
     if status.startswith('405'):
         headers.append(('Allow', 'GET'))
     start_response(status, headers)

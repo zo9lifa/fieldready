@@ -83,3 +83,9 @@ def test_browser_security_headers():
     assert headers['X-Frame-Options'] == 'DENY'
     assert headers['Referrer-Policy'] == 'no-referrer'
     assert 'geolocation=()' in headers['Permissions-Policy']
+
+
+def test_mission_responses_are_not_cached():
+    result = []
+    application({'QUERY_STRING': 'item=radio'}, lambda status, headers: result.extend([status, dict(headers)]))
+    assert result[1]['Cache-Control'] == 'no-store'
