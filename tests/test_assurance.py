@@ -67,3 +67,14 @@ def test_recovery_plan_prioritizes_critical_checks():
 
 def test_complete_assessment_has_no_recovery_actions():
     assert recovery_plan(evaluate('polar', [c.key for c in checks_for('polar')])) == ()
+
+
+from assurance import briefing
+
+
+def test_briefing_records_before_and_after_without_untrusted_values():
+    result = briefing('polar', [c.key for c in checks_for('polar')] + ['<script>'], 'compound')
+    assert 'Baseline: CHECKS COMPLETE' in result
+    assert 'After rehearsal: STOP' in result
+    assert 'EDUCATIONAL SIMULATION ONLY' in result
+    assert '<script>' not in result

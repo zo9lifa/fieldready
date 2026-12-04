@@ -80,3 +80,15 @@ def rehearse(profile, selected, drill):
 def recovery_plan(result):
     """Return critical corrections before optional recommendations."""
     return tuple((check.label, check.action) for check in result.blockers + result.recommendations)
+
+
+def briefing(profile, selected, drill):
+    """Create a portable, deterministic rehearsal record with explicit simulation status."""
+    profile, drill = profile_for(profile), drill_for(drill)
+    before, after = evaluate(profile, selected), rehearse(profile, selected, drill)
+    lines = ['FIELDREADY / REHEARSAL BRIEFING', 'EDUCATIONAL SIMULATION ONLY',
+             f'Profile: {PROFILES[profile][0]}', f'Injected failure: {DRILLS[drill][0]}',
+             f'Baseline: {before.status}', f'After rehearsal: {after.status}',
+             f'Verified controls: {len(after.verified)}/{len(checks_for(profile))}', '', 'Corrective actions:']
+    lines.extend(f'- {label}: {action}' for label, action in recovery_plan(after))
+    return '\n'.join(lines) + '\n'

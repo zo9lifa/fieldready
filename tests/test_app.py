@@ -109,3 +109,12 @@ def test_mission_assurance_rejects_untrusted_markup():
     status, body = request('/assurance', 'profile=%3Cscript%3E&drill=%3Cscript%3E&item=%3Cscript%3E')
     assert status == '200 OK' and '<script>' not in body
     assert 'Emergency shelter verified' in body
+
+
+def test_brief_download_is_text_attachment():
+    result = []
+    body = b''.join(application({'PATH_INFO': '/assurance/brief', 'QUERY_STRING': 'profile=polar&drill=comms'}, lambda status, headers: result.extend([status, dict(headers)])))
+    assert result[0] == '200 OK'
+    assert result[1]['Content-Disposition'] == 'attachment; filename=fieldready-rehearsal.txt'
+    assert result[1]['Content-Type'].startswith('text/plain')
+    assert b'Primary communication unavailable' in body
