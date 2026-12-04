@@ -95,3 +95,17 @@ def test_document_has_keyboard_skip_link():
     html = page([])
     assert '<head>' in html and '</head><body>' in html
     assert 'href="#content"' in html and 'id="content"' in html
+
+
+def test_mission_assurance_route():
+    status, body = request('/assurance', 'profile=desert&drill=compound&item=radio')
+    assert status == '200 OK'
+    assert 'Digital Andon' in body and 'STOP' in body
+    assert 'Reserve supplies verified' in body
+    assert 'Corrective action queue' in body
+
+
+def test_mission_assurance_rejects_untrusted_markup():
+    status, body = request('/assurance', 'profile=%3Cscript%3E&drill=%3Cscript%3E&item=%3Cscript%3E')
+    assert status == '200 OK' and '<script>' not in body
+    assert 'Emergency shelter verified' in body
