@@ -1,5 +1,7 @@
 name: Pre-merge quality
 on:
+  push:
+    branches: ['tps/**']
   pull_request:
     branches: [main]
 permissions:
