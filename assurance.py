@@ -31,3 +31,28 @@ def profile_for(key):
 
 def checks_for(profile):
     return COMMON + (PROFILES[profile_for(profile)][1],)
+
+
+@dataclass(frozen=True)
+class Assessment:
+    verified: tuple
+    blockers: tuple
+    recommendations: tuple
+
+    @property
+    def status(self):
+        if self.blockers:
+            return 'STOP'
+        if self.recommendations:
+            return 'REVIEW'
+        return 'CHECKS COMPLETE'
+
+
+def evaluate(profile, selected):
+    """Apply a rehearsal-only stop rule; unchecked critical controls block readiness."""
+    checks = checks_for(profile)
+    chosen = set(selected)
+    verified = tuple(check for check in checks if check.key in chosen)
+    missing = tuple(check for check in checks if check.key not in chosen)
+    return Assessment(verified, tuple(c for c in missing if c.critical),
+                      tuple(c for c in missing if not c.critical))
