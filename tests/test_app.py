@@ -46,3 +46,11 @@ def test_launch():
         main()
         server.assert_called_once_with('127.0.0.1',8000,application)
         server.return_value.__enter__.return_value.serve_forever.assert_called_once()
+
+
+def test_query_length_limit():
+    assert request(query='item=' + 'x' * 4096)[0] == '414 URI Too Long'
+
+
+def test_query_field_limit():
+    assert request(query='&'.join(['item=radio'] * 33))[0] == '400 Bad Request'

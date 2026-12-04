@@ -3,6 +3,9 @@ from html import escape
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
+MAX_QUERY_LENGTH = 4096
+MAX_QUERY_FIELDS = 32
+
 ITEMS = {'radio': 'Radio charged and checked', 'water': 'Water supply verified',
          'navigation': 'Offline navigation available', 'power': 'Backup power checked',
          'shelter': 'Emergency shelter packed', 'firstaid': 'First aid kit checked'}
@@ -31,8 +34,16 @@ def application(environ, start_response):
     elif path == '/health':
         status, content, body = '200 OK', 'application/json', '{"status":"up"}'
     elif path == '/':
-        selected = parse_qs(environ.get('QUERY_STRING', '')).get('item', [])
-        status, content, body = '200 OK', 'text/html', page(selected)
+        query = environ.get('QUERY_STRING', '')
+        if len(query) > MAX_QUERY_LENGTH:
+            status, content, body = '414 URI Too Long', 'text/plain', 'Query too long'
+        else:
+            try:
+                selected = parse_qs(query, max_num_fields=MAX_QUERY_FIELDS).get('item', [])
+            except ValueError:
+                status, content, body = '400 Bad Request', 'text/plain', 'Too many query fields'
+            else:
+                status, content, body = '200 OK', 'text/html', page(selected)
     else:
         status, content, body = '404 Not Found', 'text/plain', 'Not found'
     data = body.encode('utf-8')
